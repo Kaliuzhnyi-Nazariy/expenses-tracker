@@ -1,0 +1,26 @@
+[project]
+name = "expenses-tracker"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Kaliuzhnyi-Nazariy", email = "132183299+Kaliuzhnyi-Nazariy@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi[standard]>=0.166.0",
+    "greenlet>=3.5.6",
+    "sqlmodel>=0.0.50",
+]
+
+[project.scripts]
+expenses-tracker = "expenses_tracker:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[mypy-alembic]
+ignore_errors = true   
