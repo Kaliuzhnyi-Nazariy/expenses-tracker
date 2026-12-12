@@ -1,28 +1,96 @@
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from fastapi import APIRouter, status, Depends, HTTPException
+
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func
+
+from models import User, UserRerurn, ResetPassword, UserUpdate
+
+from database import get_db
+from security import CurrentUser, verify_password, hash_password
 
 router = APIRouter()
 
 
-@router.get('/me')
-async def get_current_user():
-    return
+@router.get('/me', response_model=UserRerurn)
+async def get_current_user(current_user: CurrentUser):
+    return current_user
 
 
-@router.post('/forgot-password', status_code=status.HTTP_202_ACCEPTED)
-async def forgot_password():
-    return
+# @router.post('/forgot-password', status_code=status.HTTP_202_ACCEPTED)
+# async def forgot_password():
+#     return
 
 
-@router.post('/reset-password', status_code=status.HTTP_200_OK)
-async def reset_password():
-    return
+# @router.post('/reset-password', status_code=status.HTTP_200_OK)
+# async def reset_password(data: ResetPassword, db: Annotated[AsyncSession, Depends(get_db)]):
+#     if data.password != data.confirm_password:
+#         raise HTTPException(
+#             status_code=status.HTTP_400_BAD_REQUEST, detail='Passwords do not match')
 
 
-@router.patch('/update')
-async def update_user_data():
-    return
+#     return
+
+@router.patch('/me/password', status_code=status.HTTP_200_OK)
+async def change_password(data: ResetPassword, current_user: CurrentUser, db: Annotated[AsyncSession, Depends(get_db)]):
+    if not verify_password(data.current_password, current_user.hashed_password):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail='Current password is incorect')
+
+    if data.password != data.confirm_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail='Passwords do not match')
+
+    current_user.hashed_password = hash_password(data.password)
+
+    await db.commit()
+
+    return {"message": "Password changed succefully"}
 
 
-@router.delete('/delete')
-async def delete_user():
-    return
+@router.patch('/update', response_model=UserRerurn)
+async def update_user_data(user_update: UserUpdate, current_user: CurrentUser, db: Annotated[AsyncSession, Depends(get_db)]):
+    result = await db.execute(select(User).where(User.id == current_user.id))
+
+    user = result.scalar()
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail='User not found')
+
+    if (user_update.username is not None and user_update.username.lower() != user.username.lower()):
+        res = await db.execute(select(User).where(func.lower(User.username) == user_update.username.lower()))
+        existing_user = res.scalar()
+
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail='Username already in use')
+
+    if (user_update.email is not None and user_update.email.lower() != user.email.lower()):
+        res = await db.execute(select(User).where(
+            func.lower(User.email) == user_update.email.lower(),
+            User.id != user.id
+        ))
+        existing_email = res.scalar()
+        if existing_email:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail="Email already in use")
+
+    if user_update.username is not None:
+        user.username = user_update.username
+    if user_update.email is not None:
+        user.email = user_update.email.lower()
+
+    await db.commit()
+    await db.refresh(user)
+
+    return user
+
+
+@router.delete('/delete', status_code=status.HTTP_204_NO_CONTENT)
+async def delete_user(current_user: CurrentUser, db: Annotated[AsyncSession, Depends(get_db)]):
+    user = await db.execute(select(User).where(User.id == current_user.id))
+
+    await db.delete(user.scalar())
+    await db.commit()
