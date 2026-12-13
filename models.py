@@ -7,15 +7,18 @@ def get_utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-class Expenses(SQLModel, table=True):
+class User(SQLModel, table=True):
     id: int = Field(primary_key=True, index=True)
-    category: str | None = Field(default=None)
-    description: str | None = Field(default=None)
-    amount: float = Field(nullable=False)
+    email: EmailStr
+    username: str = Field(min_length=1, nullable=False)
+    hashed_password: str = Field(max_length=128, nullable=False)
     date: datetime = Field(default_factory=get_utc_now, nullable=False)
-    user_id: int = Field(foreign_key='user.id',
-                         nullable=False, ondelete='CASCADE')
-    user: User | None = Relationship(back_populates="expenses")
+    reset_tokens: list["ResetToken"] = Relationship(
+        back_populates="user", cascade_delete=True
+    )
+    expenses: list["Expenses"] = Relationship(
+        back_populates="user", cascade_delete=True
+    )
 
 
 class AddExpense(SQLModel):
@@ -25,15 +28,15 @@ class AddExpense(SQLModel):
     date: datetime = Field(default_factory=get_utc_now, nullable=False)
 
 
-class User(SQLModel, table=True):
+class Expenses(SQLModel, table=True):
     id: int = Field(primary_key=True, index=True)
-    email: EmailStr
-    username: str = Field(min_length=1, nullable=False)
-    hashed_password: str = Field(max_length=128, nullable=False)
+    category: str | None = Field(default=None)
+    description: str | None = Field(default=None)
+    amount: float = Field(nullable=False)
     date: datetime = Field(default_factory=get_utc_now, nullable=False)
-    reset_token: str | None = Field(default=None)
-    expenses: list["Expenses"] = Relationship(
-        back_populates='user', cascade_delete=True)
+    user_id: int = Field(foreign_key='user.id',
+                         nullable=False, ondelete='CASCADE')
+    user: User | None = Relationship(back_populates="expenses")
 
 
 class UserRerurn(SQLModel):
@@ -59,7 +62,7 @@ class RegisterUser(SQLModel):
 
 
 class ResetPassword(SQLModel):
-    current_password: str = Field(min_length=8)
+    token: str = Field(nullable=False, min_length=1)
     password: str = Field(min_length=8)
     confirm_password: str = Field(min_length=8)
 
@@ -73,6 +76,7 @@ class ResetToken(SQLModel, table=True):
     token: str = Field(index=True, nullable=False)
     expires_at: datetime = Field(nullable=False)
     user_id: int = Field(foreign_key="user.id", nullable=False)
+    user: User | None = Relationship(back_populates="reset_tokens")
 
 
 class Token(SQLModel):
