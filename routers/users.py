@@ -6,7 +6,7 @@ from fastapi import APIRouter, status, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete as sqldelete
 
-from models import User, UserRerurn, ResetPassword, UserUpdate, ForgetPassword, ResetToken
+from models import User, UserReturn, ResetPassword, UserUpdate, ForgetPassword, ResetToken
 
 from database import get_db
 from security import CurrentUser, verify_password, hash_password, create_access_token, hash_reset_token
@@ -18,7 +18,7 @@ from send_email import send_mail
 router = APIRouter()
 
 
-@router.get('/me', response_model=UserRerurn)
+@router.get('/me', response_model=UserReturn)
 async def get_current_user(current_user: CurrentUser):
     return current_user
 
@@ -107,7 +107,7 @@ async def change_password(data: ResetPassword, current_user: CurrentUser, db: An
     return {"message": "Password changed succefully"}
 
 
-@router.patch('/update', response_model=UserRerurn)
+@router.patch('/update', response_model=UserReturn)
 async def update_user_data(user_update: UserUpdate, current_user: CurrentUser, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(User).where(User.id == current_user.id))
 
