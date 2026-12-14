@@ -28,6 +28,13 @@ class AddExpense(SQLModel):
     date: datetime = Field(default_factory=get_utc_now, nullable=False)
 
 
+class UpdateExpense (SQLModel):
+    category: str | None = Field(default=None)
+    description: str | None = Field(default=None)
+    amount: float | None = Field(default=None)
+    date: datetime | None = Field(default=None)
+
+
 class Expenses(SQLModel, table=True):
     id: int = Field(primary_key=True, index=True)
     category: str | None = Field(default=None)
@@ -39,7 +46,15 @@ class Expenses(SQLModel, table=True):
     user: User | None = Relationship(back_populates="expenses")
 
 
-class UserRerurn(SQLModel):
+class ReturnExpensesList(SQLModel):
+    expenses: list[Expenses]
+
+
+class ReturnExpense(SQLModel):
+    expense: Expenses
+
+
+class UserReturn(SQLModel):
     id: int = Field(primary_key=True, index=True)
     username: str = Field(min_length=1, nullable=False)
 
