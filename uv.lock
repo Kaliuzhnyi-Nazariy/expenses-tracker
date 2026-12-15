@@ -378,8 +378,10 @@ dependencies = [
     { name = "asyncpg" },
     { name = "fastapi", extra = ["standard"] },
     { name = "greenlet" },
+    { name = "mailjet-rest" },
     { name = "pwdlib", extra = ["argon2"] },
     { name = "pyjwt" },
+    { name = "python-dotenv" },
     { name = "sqlmodel" },
 ]
 
@@ -389,8 +391,10 @@ requires-dist = [
     { name = "asyncpg", specifier = ">=0.32.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.166.0" },
     { name = "greenlet", specifier = ">=3.5.6" },
+    { name = "mailjet-rest", specifier = ">=1.10.0" },
     { name = "pwdlib", extras = ["argon2"], specifier = ">=0.4.2" },
     { name = "pyjwt", specifier = ">=2.15.1" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "sqlmodel", specifier = ">=0.0.50" },
 ]
 
@@ -754,6 +758,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz", hash = "sha256:0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d", size = 245115, upload-time = "2025-03-05T20:05:02.478Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl", hash = "sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67", size = 134899, upload-time = "2025-03-05T20:05:00.369Z" },
+]
+
+[[package]]
+name = "mailjet-rest"
+version = "1.10.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d1/6e/4ce71f2b33b22b25b8d36646ec1fa01fdf7d6fc41f375a36ba9352bd7564/mailjet_rest-1.10.0.tar.gz", hash = "sha256:56d32166ea5b611e2327f3a94a33c11388303be89c4f6e6cde9eb2421f4a0917", size = 128978, upload-time = "2026-11-23T20:09:35.564Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/50/c9/d2ef1e0642702544a66d40fc81e56e0354ad272b5401f7b438754c1f914b/mailjet_rest-1.10.0-py3-none-any.whl", hash = "sha256:d8adbeb07577f0798c5720cf93ca4880e1da3e611025516fdb1e8154845fb712", size = 85070, upload-time = "2026-11-23T20:09:34.419Z" },
 ]
 
 [[package]]

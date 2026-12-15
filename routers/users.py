@@ -11,9 +11,7 @@ from models import User, UserReturn, ResetPassword, UserUpdate, ForgetPassword, 
 from database import get_db
 from security import CurrentUser, verify_password, hash_password, create_access_token, hash_reset_token
 
-from config import settings
-
-from send_email import send_mail
+from send_email import email_send
 
 router = APIRouter()
 
@@ -38,10 +36,10 @@ async def forgot_password(data: ForgetPassword, db: Annotated[AsyncSession, Depe
             expires_at=datetime.now(UTC) + timedelta(minutes=15),
             user_id=user.id
         )
+        email_send(user.email, user.username, token)
         db.add(new_token)
         # await db.refresh(new_token)
         await db.commit()
-        # send_mail(user.email, token)
 
     return {"message": "Token has been sent"}
 
